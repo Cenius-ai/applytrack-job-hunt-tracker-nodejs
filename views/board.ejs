@@ -1,0 +1,51 @@
+<%- include('partials/head', { title: title }) %>
+
+<header class="page-head">
+  <div class="page-head__text">
+    <p class="eyebrow">Pipeline</p>
+    <h1>Application board</h1>
+    <p class="page-head__sub">
+      <%= total %> application<%= total === 1 ? '' : 's' %> tracked across five stages ·
+      <span class="mono">applied → screening → interview → offer → rejected</span>
+    </p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="/stats">Response rates</a>
+  </div>
+</header>
+
+<%- include('partials/flash') %>
+<p class="banner banner--error" data-board-error role="alert" hidden></p>
+
+<section class="panel" aria-labelledby="new-application-heading">
+  <div class="panel__head">
+    <h2 id="new-application-heading">New application</h2>
+    <p class="panel__hint">Log a role you just applied to. An employer you already track is reused, so contacts stay shared.</p>
+  </div>
+  <% if (formError) { %>
+  <p class="banner banner--error" role="alert"><%= formError %></p>
+  <% } %>
+  <%- include('partials/app-form') %>
+</section>
+
+<div class="board" data-board>
+  <% columns.forEach(function (column) { %>
+  <section class="column" data-column="<%= column.stage %>" aria-labelledby="column-<%= column.stage %>">
+    <header class="column__head">
+      <h2 class="column__title" id="column-<%= column.stage %>">
+        <span class="dot dot--<%= column.stage %>" aria-hidden="true"></span>
+        <%= stageLabel(column.stage) %>
+      </h2>
+      <span class="count" data-count><%= column.applications.length %></span>
+    </header>
+    <ul class="cards" data-card-list>
+      <% column.applications.forEach(function (application) { %>
+      <%- include('partials/app-card', { application: application }) %>
+      <% }); %>
+    </ul>
+    <p class="column__empty" data-empty<%= column.applications.length > 0 ? ' hidden' : '' %>>No applications yet — add your first one above.</p>
+  </section>
+  <% }); %>
+</div>
+
+<%- include('partials/foot') %>

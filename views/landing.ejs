@@ -1,0 +1,47 @@
+<%- include('partials/head', { title: 'Track your job hunt' }) %>
+
+<section class="landing">
+  <div class="landing__intro">
+    <p class="brand brand--lg">
+      <span class="brand__prompt" aria-hidden="true">&gt;</span>
+      <span class="brand__name">applytrack</span>
+    </p>
+    <h1 class="landing__title">Track every application. Know your response rate.</h1>
+    <p class="landing__lead">
+      Applytrack is a self-hosted job-hunt tracker. Log each role you apply to, move it through
+      five stages, keep the interview dates and the people you spoke to, and see the numbers that
+      tell you whether the hunt is working. One Node process, one SQLite file, no accounts to
+      create and nothing sent anywhere.
+    </p>
+    <div class="landing__actions">
+      <a class="btn btn--primary" href="/login">Sign in to your board</a>
+      <a class="btn btn--ghost" href="/login#demo">Use the demo account</a>
+    </div>
+    <p class="landing__note">
+      Demo credentials: <span class="mono">cenius@cenius.ai</span> / <span class="mono">cenius</span>
+    </p>
+  </div>
+
+  <div class="landing__features">
+    <section class="panel" aria-labelledby="feature-board">
+      <h2 id="feature-board">Five-stage board</h2>
+      <p class="muted">Applied → Screening → Interview → Offer → Rejected, with live counts and a stage select that persists the move immediately.</p>
+    </section>
+    <section class="panel" aria-labelledby="feature-interviews">
+      <h2 id="feature-interviews">Interviews and contacts</h2>
+      <p class="muted">A date and a kind per application, and the recruiters you met hanging off the company so every role at that employer shares them.</p>
+    </section>
+    <section class="panel" aria-labelledby="feature-stats">
+      <h2 id="feature-stats">Response rates</h2>
+      <p class="muted">Totals, per-stage counts and a per-company breakdown computed from your rows — an application counts as responded the first time it leaves Applied.</p>
+    </section>
+  </div>
+
+  <ul class="rows landing__meta">
+    <li class="rows__item"><span class="rows__label">Runs on</span><span class="rows__value">Node.js 20+ · Express · SQLite</span></li>
+    <li class="rows__item"><span class="rows__label">Network</span><span class="rows__value">None required at runtime</span></li>
+    <li class="rows__item"><span class="rows__label">License</span><span class="rows__value">MIT</span></li>
+  </ul>
+</section>
+
+<%- include('partials/foot') %>

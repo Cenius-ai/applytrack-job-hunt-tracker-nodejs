@@ -1,0 +1,175 @@
+<%- include('partials/head', { title: title }) %>
+
+<header class="page-head">
+  <div class="page-head__text">
+    <p class="eyebrow">
+      <a href="/">Board</a> <span aria-hidden="true">/</span>
+      <a href="/companies/<%= application.company_id %>"><%= application.company_name %></a>
+    </p>
+    <h1><%= application.role %></h1>
+    <p class="page-head__sub">
+      <span class="pill pill--<%= application.stage %>"><%= stageLabel(application.stage) %></span>
+      <span>Applied <%= formatDate(application.applied_date) %></span>
+      <% if (application.location) { %><span>· <%= application.location %></span><% } %>
+      <% if (application.responded_at) { %><span>· Responded</span><% } %>
+      <% if (application.job_url) { %>
+      <span>·
+        <% if (safeHttpUrl(application.job_url)) { %>
+        <a href="<%= safeHttpUrl(application.job_url) %>" rel="noopener noreferrer nofollow" target="_blank">Job posting</a>
+        <% } else { %>
+        Job posting: <%= application.job_url %>
+        <% } %>
+      </span>
+      <% } %>
+    </p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="/companies/<%= application.company_id %>">Company &amp; contacts</a>
+  </div>
+</header>
+
+<%- include('partials/flash') %>
+
+<div class="split">
+  <section class="panel" aria-labelledby="details-heading">
+    <div class="panel__head">
+      <h2 id="details-heading">Details</h2>
+      <p class="panel__hint">Changing the company reuses the employer you already track when the name matches.</p>
+    </div>
+
+    <% if (formError) { %>
+    <p class="banner banner--error" role="alert"><%= formError %></p>
+    <% } %>
+
+    <form method="post" action="/applications/<%= application.id %>" class="form form--grid" data-busy>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <div class="field<%= formErrors.role ? ' field--invalid' : '' %>">
+        <label for="role">Role <span class="req" aria-hidden="true">*</span></label>
+        <input id="role" name="role" type="text" value="<%= formValues.role %>" required maxlength="160"
+               <%= formErrors.role ? 'aria-invalid="true" aria-describedby="role-error"' : '' %> />
+        <% if (formErrors.role) { %><p class="field__error" id="role-error"><%= formErrors.role %></p><% } %>
+      </div>
+
+      <div class="field<%= formErrors.company ? ' field--invalid' : '' %>">
+        <label for="company">Company <span class="req" aria-hidden="true">*</span></label>
+        <input id="company" name="company" type="text" value="<%= formValues.company %>" required maxlength="160"
+               <%= formErrors.company ? 'aria-invalid="true" aria-describedby="company-error"' : '' %> />
+        <% if (formErrors.company) { %><p class="field__error" id="company-error"><%= formErrors.company %></p><% } %>
+      </div>
+
+      <div class="field<%= formErrors.appliedDate ? ' field--invalid' : '' %>">
+        <label for="applied_date">Applied on <span class="req" aria-hidden="true">*</span></label>
+        <input id="applied_date" name="applied_date" type="date" value="<%= formValues.appliedDate %>" required
+               <%= formErrors.appliedDate ? 'aria-invalid="true" aria-describedby="applied-date-error"' : '' %> />
+        <% if (formErrors.appliedDate) { %><p class="field__error" id="applied-date-error"><%= formErrors.appliedDate %></p><% } %>
+      </div>
+
+      <div class="field<%= formErrors.stage ? ' field--invalid' : '' %>">
+        <label for="stage">Stage</label>
+        <select id="stage" name="stage" <%= formErrors.stage ? 'aria-invalid="true" aria-describedby="stage-error"' : '' %>>
+          <% STAGES.forEach(function (option) { %>
+          <option value="<%= option %>"<%= option === formValues.stage ? ' selected' : '' %>><%= stageLabel(option) %></option>
+          <% }); %>
+        </select>
+        <% if (formErrors.stage) { %><p class="field__error" id="stage-error"><%= formErrors.stage %></p><% } %>
+      </div>
+
+      <div class="field<%= formErrors.location ? ' field--invalid' : '' %>">
+        <label for="location">Location <span class="field__hint">optional</span></label>
+        <input id="location" name="location" type="text" value="<%= formValues.location %>" maxlength="160"
+               <%= formErrors.location ? 'aria-invalid="true" aria-describedby="location-error"' : '' %> />
+        <% if (formErrors.location) { %><p class="field__error" id="location-error"><%= formErrors.location %></p><% } %>
+      </div>
+
+      <div class="field<%= formErrors.jobUrl ? ' field--invalid' : '' %>">
+        <label for="job_url">Job posting <span class="field__hint">optional</span></label>
+        <input id="job_url" name="job_url" type="text" inputmode="url" value="<%= formValues.jobUrl %>" maxlength="500"
+               placeholder="https://company.example/careers/role"
+               <%= formErrors.jobUrl ? 'aria-invalid="true" aria-describedby="job-url-error"' : '' %> />
+        <% if (formErrors.jobUrl) { %><p class="field__error" id="job-url-error"><%= formErrors.jobUrl %></p><% } %>
+      </div>
+
+      <fieldset class="fieldset field--wide">
+        <legend>Interview</legend>
+        <div class="fieldset__grid">
+          <div class="field<%= formErrors.interviewDate ? ' field--invalid' : '' %>">
+            <label for="interview_date">Interview date <span class="field__hint">optional</span></label>
+            <input id="interview_date" name="interview_date" type="date" value="<%= formValues.interviewDate %>"
+                   data-interview-date
+                   <%= formErrors.interviewDate ? 'aria-invalid="true" aria-describedby="interview-date-error"' : '' %> />
+            <% if (formErrors.interviewDate) { %><p class="field__error" id="interview-date-error"><%= formErrors.interviewDate %></p><% } %>
+          </div>
+          <div class="field<%= formErrors.interviewKind ? ' field--invalid' : '' %>">
+            <label for="interview_kind">Interview kind</label>
+            <select id="interview_kind" name="interview_kind" data-interview-kind
+                    <%= formErrors.interviewKind ? 'aria-invalid="true" aria-describedby="interview-kind-error"' : '' %>>
+              <option value="">None</option>
+              <% interviewKinds.forEach(function (kind) { %>
+              <option value="<%= kind %>"<%= kind === formValues.interviewKind ? ' selected' : '' %>><%= interviewKindLabel(kind) %></option>
+              <% }); %>
+            </select>
+            <% if (formErrors.interviewKind) { %><p class="field__error" id="interview-kind-error"><%= formErrors.interviewKind %></p><% } %>
+            <p class="field__hint" data-interview-hint<%= formValues.interviewDate ? ' hidden' : '' %>>Pick a date to schedule the interview.</p>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="field field--wide field--action">
+        <button class="btn btn--primary" type="submit" data-busy-button data-busy-label="Saving…">Save changes</button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="split__side">
+    <section class="panel" aria-labelledby="interview-heading">
+      <div class="panel__head">
+        <h2 id="interview-heading">Next interview</h2>
+      </div>
+      <% if (application.interview_date) { %>
+      <p class="interview">
+        <span class="interview__kind"><%= interviewKindLabel(application.interview_kind) %> interview</span>
+        <span class="interview__date">on <%= formatDate(application.interview_date) %></span>
+      </p>
+      <% } else { %>
+      <p class="muted">No interview scheduled. Add a date and kind in the form to book one.</p>
+      <% } %>
+    </section>
+
+    <section class="panel" aria-labelledby="contacts-heading">
+      <div class="panel__head">
+        <h2 id="contacts-heading">Contacts at <%= application.company_name %></h2>
+      </div>
+      <% if (contacts.length === 0) { %>
+      <p class="muted">No contacts yet — add the recruiter or hiring manager you spoke to.</p>
+      <% } else { %>
+      <ul class="rows">
+        <% contacts.slice(0, 4).forEach(function (contact) { %>
+        <li class="rows__item">
+          <span class="rows__label">
+            <%= contact.name %>
+            <% if (contact.role) { %><span class="rows__sub"><%= contact.role %></span><% } %>
+          </span>
+          <% if (contact.email) { %><span class="rows__value"><%= contact.email %></span><% } %>
+        </li>
+        <% }); %>
+      </ul>
+      <% } %>
+      <a class="btn btn--ghost btn--block btn--sm" href="/companies/<%= application.company_id %>#contacts">Manage contacts</a>
+    </section>
+
+    <section class="panel panel--danger" aria-labelledby="danger-heading">
+      <div class="panel__head">
+        <h2 id="danger-heading">Delete</h2>
+      </div>
+      <p class="muted">Removing this application also deletes it from the board. Contacts stay with the company.</p>
+      <form method="post" action="/applications/<%= application.id %>/delete"
+            data-confirm="Delete <%= application.role %> at <%= application.company_name %>? This cannot be undone.">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <button class="btn btn--danger btn--block" type="submit" data-busy-button data-busy-label="Deleting…">Delete application</button>
+      </form>
+    </section>
+  </aside>
+</div>
+
+<%- include('partials/foot') %>

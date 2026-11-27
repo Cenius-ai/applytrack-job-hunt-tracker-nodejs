@@ -1,0 +1,13 @@
+<%- include('partials/head', { title: title }) %>
+
+<section class="panel panel--empty error-page">
+  <p class="error-page__code mono"><%= status %></p>
+  <h1><%= heading %></h1>
+  <p class="muted"><%= message %></p>
+  <p class="error-page__actions">
+    <a class="btn btn--primary" href="/">Back to the board</a>
+    <% if (currentUser) { %><a class="btn btn--ghost" href="/stats">Response rates</a><% } %>
+  </p>
+</section>
+
+<%- include('partials/foot') %>

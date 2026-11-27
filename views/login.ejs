@@ -1,0 +1,55 @@
+<%- include('partials/head', { title: title }) %>
+
+<section class="login">
+  <div class="login__card">
+    <p class="brand brand--lg">
+      <span class="brand__prompt" aria-hidden="true">&gt;</span>
+      <span class="brand__name">applytrack</span>
+    </p>
+    <h1 class="login__title">Sign in to your job hunt</h1>
+    <p class="login__sub">Every application, interview, contact and response rate in one self-hosted tracker.</p>
+
+    <% if (formError) { %>
+    <p class="banner banner--error" role="alert"><%= formError %></p>
+    <% } %>
+
+    <form method="post" action="/login" class="form" data-busy>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+      <div class="field<%= errors.identifier ? ' field--invalid' : '' %>">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="text" value="<%= values.email %>" required
+               autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email"
+               placeholder="you@example.com"
+               <%= errors.identifier ? 'aria-invalid="true" aria-describedby="email-error"' : '' %> />
+        <% if (errors.identifier) { %><p class="field__error" id="email-error"><%= errors.identifier %></p><% } %>
+      </div>
+
+      <div class="field<%= errors.password ? ' field--invalid' : '' %>">
+        <label for="password">Password</label>
+        <div class="field__row">
+          <input id="password" name="password" type="password" required autocomplete="current-password"
+                 <%= errors.password ? 'aria-invalid="true" aria-describedby="password-error"' : '' %> />
+          <button class="btn btn--ghost btn--sm" type="button" data-password-toggle aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+        <% if (errors.password) { %><p class="field__error" id="password-error"><%= errors.password %></p><% } %>
+      </div>
+
+      <button class="btn btn--primary btn--block" type="submit" data-busy-button data-busy-label="Signing in…">Sign in</button>
+    </form>
+
+    <div class="demo">
+      <p class="demo__label">Demo credentials</p>
+      <p class="demo__hint">Demo: <%= demo.email %> / <%= demo.password %></p>
+      <dl class="demo__list">
+        <div class="demo__row"><dt>Email</dt><dd><%= demo.email %></dd></div>
+        <div class="demo__row"><dt>Password</dt><dd><%= demo.password %></dd></div>
+      </dl>
+      <button class="btn btn--ghost btn--block btn--sm" type="button"
+              data-demo-fill data-demo-email="<%= demo.email %>" data-demo-password="<%= demo.password %>">Use demo account</button>
+    </div>
+  </div>
+  <p class="login__foot">MIT licensed · single SQLite file · no external services</p>
+</section>
+
+<%- include('partials/foot') %>

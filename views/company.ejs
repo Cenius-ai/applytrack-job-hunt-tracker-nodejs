@@ -1,0 +1,136 @@
+<%- include('partials/head', { title: title }) %>
+
+<header class="page-head">
+  <div class="page-head__text">
+    <p class="eyebrow"><a href="/">Board</a> <span aria-hidden="true">/</span> Company</p>
+    <h1><%= company.name %></h1>
+    <p class="page-head__sub">
+      <%= applications.length %> application<%= applications.length === 1 ? '' : 's' %> ·
+      <%= contacts.length %> contact<%= contacts.length === 1 ? '' : 's' %> shared by every application at this employer
+    </p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="/">Back to board</a>
+  </div>
+</header>
+
+<%- include('partials/flash') %>
+
+<div class="split split--single">
+  <div class="split__main">
+    <section class="panel" aria-labelledby="applications-heading">
+      <div class="panel__head">
+        <h2 id="applications-heading">Your applications here</h2>
+      </div>
+      <% if (applications.length === 0) { %>
+      <p class="muted">No applications at <%= company.name %> yet — add one from the board.</p>
+      <% } else { %>
+      <table class="table">
+        <caption class="visually-hidden">Applications at <%= company.name %></caption>
+        <thead>
+          <tr>
+            <th scope="col">Role</th>
+            <th scope="col">Stage</th>
+            <th scope="col" class="table__num">Applied</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% applications.forEach(function (application) { %>
+          <tr>
+            <td><a href="/applications/<%= application.id %>"><%= application.role %></a></td>
+            <td><span class="pill pill--<%= application.stage %>"><%= stageLabel(application.stage) %></span></td>
+            <td class="table__num"><%= formatDate(application.applied_date) %></td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      <% } %>
+    </section>
+
+    <section class="panel" id="contacts" aria-labelledby="contacts-heading">
+      <div class="panel__head">
+        <h2 id="contacts-heading">Contacts</h2>
+        <p class="panel__hint">Everyone you spoke to at <%= company.name %>. Shared across all of this employer's applications.</p>
+      </div>
+
+      <% if (formError) { %>
+      <p class="banner banner--error" role="alert"><%= formError %></p>
+      <% } %>
+
+      <% if (contacts.length === 0) { %>
+      <p class="muted">No contacts yet — add the recruiter or hiring manager you spoke to.</p>
+      <% } else { %>
+      <table class="table">
+        <caption class="visually-hidden">Contacts at <%= company.name %></caption>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Role</th>
+            <th scope="col">Email</th>
+            <th scope="col">Profile</th>
+            <th scope="col"><span class="visually-hidden">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% contacts.forEach(function (contact) { %>
+          <tr>
+            <td><%= contact.name %></td>
+            <td class="muted"><%= contact.role || '—' %></td>
+            <td><%= contact.email || '—' %></td>
+            <td>
+              <% if (safeHttpUrl(contact.linkedin_url)) { %>
+              <a href="<%= safeHttpUrl(contact.linkedin_url) %>" rel="noopener noreferrer nofollow" target="_blank">LinkedIn</a>
+              <% } else if (contact.linkedin_url) { %><%= contact.linkedin_url %><% } else { %>—<% } %>
+            </td>
+            <td class="table__actions">
+              <form method="post" action="/contacts/<%= contact.id %>/delete"
+                    data-confirm="Remove <%= contact.name %> from <%= company.name %>?">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+                <button class="btn btn--sm btn--quiet-danger" type="submit" aria-label="Remove <%= contact.name %>">Remove</button>
+              </form>
+            </td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      <% } %>
+
+      <form method="post" action="/companies/<%= company.id %>/contacts" class="form form--grid" data-busy>
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="field<%= formErrors.name ? ' field--invalid' : '' %>">
+          <label for="contact_name">Name <span class="req" aria-hidden="true">*</span></label>
+          <input id="contact_name" name="name" type="text" value="<%= formValues.name %>" required maxlength="160"
+                 autocomplete="off" placeholder="Dana Ruiz"
+                 <%= formErrors.name ? 'aria-invalid="true" aria-describedby="contact-name-error"' : '' %> />
+          <% if (formErrors.name) { %><p class="field__error" id="contact-name-error"><%= formErrors.name %></p><% } %>
+        </div>
+        <div class="field<%= formErrors.role ? ' field--invalid' : '' %>">
+          <label for="contact_role">Role <span class="field__hint">optional</span></label>
+          <input id="contact_role" name="role" type="text" value="<%= formValues.role %>" maxlength="160"
+                 autocomplete="off" placeholder="Technical Recruiter"
+                 <%= formErrors.role ? 'aria-invalid="true" aria-describedby="contact-role-error"' : '' %> />
+          <% if (formErrors.role) { %><p class="field__error" id="contact-role-error"><%= formErrors.role %></p><% } %>
+        </div>
+        <div class="field<%= formErrors.email ? ' field--invalid' : '' %>">
+          <label for="contact_email">Email <span class="field__hint">optional</span></label>
+          <input id="contact_email" name="email" type="email" value="<%= formValues.email %>" maxlength="160"
+                 autocomplete="off" placeholder="dana@company.example"
+                 <%= formErrors.email ? 'aria-invalid="true" aria-describedby="contact-email-error"' : '' %> />
+          <% if (formErrors.email) { %><p class="field__error" id="contact-email-error"><%= formErrors.email %></p><% } %>
+        </div>
+        <div class="field<%= formErrors.linkedinUrl ? ' field--invalid' : '' %>">
+          <label for="contact_linkedin">LinkedIn <span class="field__hint">optional</span></label>
+          <input id="contact_linkedin" name="linkedin_url" type="text" inputmode="url" value="<%= formValues.linkedinUrl %>" maxlength="500"
+                 autocomplete="off" placeholder="https://www.linkedin.com/in/dana-ruiz"
+                 <%= formErrors.linkedinUrl ? 'aria-invalid="true" aria-describedby="contact-linkedin-error"' : '' %> />
+          <% if (formErrors.linkedinUrl) { %><p class="field__error" id="contact-linkedin-error"><%= formErrors.linkedinUrl %></p><% } %>
+        </div>
+        <div class="field field--action">
+          <button class="btn btn--primary" type="submit" data-busy-button data-busy-label="Adding…">Add contact</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</div>
+
+<%- include('partials/foot') %>

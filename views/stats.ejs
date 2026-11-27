@@ -1,0 +1,103 @@
+<%- include('partials/head', { title: title }) %>
+
+<header class="page-head">
+  <div class="page-head__text">
+    <p class="eyebrow">Analytics</p>
+    <h1>Response rates</h1>
+    <p class="page-head__sub">An application counts as responded the first time it leaves <span class="mono">Applied</span>. Numbers are recalculated from your rows on every load.</p>
+  </div>
+  <div class="page-head__actions">
+    <a class="btn btn--ghost" href="/">Back to board</a>
+  </div>
+</header>
+
+<%- include('partials/flash') %>
+
+<% if (stats.total === 0) { %>
+<section class="panel panel--empty">
+  <p class="empty__lead">No applications yet — add one on the board.</p>
+  <p class="muted">Response rate: <strong class="mono">0%</strong> (no applications to measure).</p>
+  <a class="btn btn--primary" href="/">Add your first application</a>
+</section>
+<% } else { %>
+
+<section class="kpis" aria-label="Response-rate summary">
+  <div class="kpi">
+    <p class="kpi__label">Applications</p>
+    <p class="kpi__value mono"><%= stats.total %></p>
+    <p class="kpi__foot">across <%= stats.companies.length %> compan<%= stats.companies.length === 1 ? 'y' : 'ies' %></p>
+  </div>
+  <div class="kpi">
+    <p class="kpi__label">Responded</p>
+    <p class="kpi__value mono"><%= stats.responded %></p>
+    <p class="kpi__foot">left the Applied stage</p>
+  </div>
+  <div class="kpi kpi--accent">
+    <p class="kpi__label">Response rate</p>
+    <p class="kpi__value kpi__value--lg mono"><%= stats.responseRate %>%</p>
+    <p class="kpi__foot"><%= stats.responded %> of <%= stats.total %> applications</p>
+  </div>
+  <div class="kpi">
+    <p class="kpi__label">Interviews scheduled</p>
+    <p class="kpi__value mono"><%= stats.interviews %></p>
+    <p class="kpi__foot">with a date on the calendar</p>
+  </div>
+</section>
+
+<div class="split">
+  <div class="split__main">
+    <section class="panel" aria-labelledby="stages-heading">
+      <div class="panel__head">
+        <h2 id="stages-heading">Where everything stands</h2>
+        <p class="panel__hint">Counts per fixed stage; the bar is relative to your busiest stage.</p>
+      </div>
+      <ul class="bars">
+        <% stats.stages.forEach(function (stage) { %>
+        <li class="bars__item">
+          <span class="bars__label"><span class="dot dot--<%= stage.stage %>" aria-hidden="true"></span><%= stage.label %></span>
+          <svg class="bars__track" viewBox="0 0 100 6" preserveAspectRatio="none" role="img"
+               aria-label="<%= stage.count %> applications in <%= stage.label %>">
+            <rect class="bars__bg" x="0" y="0" width="100" height="6" rx="3"></rect>
+            <rect class="bars__fill bars__fill--<%= stage.stage %>" x="0" y="0" width="<%= stage.barWidth %>" height="6" rx="3"></rect>
+          </svg>
+          <span class="bars__value mono"><%= stage.count %><span class="bars__share"><%= stage.share %>%</span></span>
+        </li>
+        <% }); %>
+      </ul>
+    </section>
+  </div>
+
+  <aside class="split__side">
+    <section class="panel" aria-labelledby="companies-heading">
+      <div class="panel__head">
+        <h2 id="companies-heading">By company</h2>
+        <p class="panel__hint">Where to follow up first.</p>
+      </div>
+      <table class="table">
+        <caption class="visually-hidden">Applications and responses per company</caption>
+        <thead>
+          <tr>
+            <th scope="col">Company</th>
+            <th scope="col" class="table__num">Apps</th>
+            <th scope="col" class="table__num">Responses</th>
+            <th scope="col" class="table__num">Rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% stats.companies.forEach(function (company) { %>
+          <tr>
+            <td><a href="/companies/<%= company.id %>"><%= company.name %></a></td>
+            <td class="table__num mono"><%= company.applications %></td>
+            <td class="table__num mono"><%= company.responded %></td>
+            <td class="table__num mono"><%= company.rate %>%</td>
+          </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </section>
+  </aside>
+</div>
+
+<% } %>
+
+<%- include('partials/foot') %>

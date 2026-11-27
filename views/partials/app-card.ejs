@@ -1,0 +1,39 @@
+<li class="card" data-application-id="<%= application.id %>" data-applied="<%= application.applied_date %>">
+  <div class="card__main">
+    <a class="card__role" href="/applications/<%= application.id %>"><%= application.role %></a>
+    <a class="card__company" href="/companies/<%= application.company_id %>"><%= application.company_name %></a>
+  </div>
+
+  <p class="card__meta">
+    <span>Applied <%= formatDate(application.applied_date) %></span>
+    <% if (application.location) { %><span class="card__loc"><%= application.location %></span><% } %>
+  </p>
+
+  <% if (application.interview_date || application.responded_at) { %>
+  <p class="card__badges">
+    <% if (application.interview_date) { %>
+    <span class="badge badge--interview"><%= interviewKindLabel(application.interview_kind) %> · <%= formatDate(application.interview_date) %></span>
+    <% } %>
+    <% if (application.responded_at) { %>
+    <span class="badge badge--responded">Responded</span>
+    <% } %>
+  </p>
+  <% } %>
+
+  <div class="card__foot">
+    <form method="post" action="/applications/<%= application.id %>/stage" class="stage-form">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <label class="visually-hidden" for="stage-<%= application.id %>">Stage for <%= application.role %> at <%= application.company_name %></label>
+      <select id="stage-<%= application.id %>" name="stage" data-stage-select data-current="<%= application.stage %>">
+        <% STAGES.forEach(function (option) { %>
+        <option value="<%= option %>"<%= option === application.stage ? ' selected' : '' %>><%= stageLabel(option) %></option>
+        <% }); %>
+      </select>
+      <noscript><button class="btn btn--sm" type="submit">Move</button></noscript>
+    </form>
+    <form method="post" action="/applications/<%= application.id %>/delete" data-confirm="Delete <%= application.role %> at <%= application.company_name %>? This cannot be undone.">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+      <button class="btn btn--sm btn--quiet-danger" type="submit" aria-label="Delete <%= application.role %> at <%= application.company_name %>">Delete</button>
+    </form>
+  </div>
+</li>

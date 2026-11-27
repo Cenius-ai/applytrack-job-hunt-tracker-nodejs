@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="<%= csrfToken %>" />
+  <meta name="theme-color" content="#f8fcf5" />
+  <title><%= title %> · Applytrack</title>
+  <meta name="description" content="Applytrack — a self-hosted job-hunt tracker with a five-stage application board, interview dates, company contacts and response-rate statistics." />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+<% if (currentUser) { %>
+<div class="shell">
+  <%- include('rail') %>
+  <div class="workspace">
+    <main class="content" id="main">
+<% } else { %>
+<main class="content content--solo" id="main">
+<% } %>
