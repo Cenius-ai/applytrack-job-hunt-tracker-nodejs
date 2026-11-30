@@ -68,7 +68,7 @@ _Full guide: [`USAGE.md`](USAGE.md)_
 
 ## Architecture
 
-A self-contained Node.js project (71 files): top-level directories include `db/`, `public/`, `scripts/`, `src/`, `test/`, `views/`. `install.sh` provisions dependencies and seeds demo data so the app starts with something real to explore. Installation walkthrough: [`INSTALL.md`](INSTALL.md).
+A self-contained Node.js project (59 files): top-level directories include `db/`, `public/`, `scripts/`, `src/`, `test/`, `views/`. `install.sh` provisions dependencies and seeds demo data so the app starts with something real to explore. Installation walkthrough: [`INSTALL.md`](INSTALL.md).
 
 ## FAQ
 
